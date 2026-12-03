@@ -62,7 +62,6 @@ linters:
           - lll
         source: "^\t*// "
     paths:
-      - third_party$
       - builtin$
       - examples$
 issues:
@@ -82,6 +81,5 @@ formatters:
   exclusions:
     generated: lax
     paths:
-      - third_party$
       - builtin$
       - examples$
