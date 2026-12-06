@@ -27,14 +27,29 @@ func newResponse(res *http.Response) *Response {
 
 func messageFromBody(b []byte) string {
 	s := struct {
-		Message string
+		Message json.RawMessage
 	}{}
 
 	if err := json.Unmarshal(b, &s); err != nil {
 		return fmt.Sprintf("<failed to parse response body: %v>", err)
 	}
+	if len(s.Message) == 0 {
+		return ""
+	}
 
-	return s.Message
+	// Usually "message" is a string, but some Admin API errors (e.g. deleting
+	// a non-empty workspace) nest it: {"message":{"message":"...","entities":{...}}}.
+	var msg string
+	if err := json.Unmarshal(s.Message, &msg); err == nil {
+		return msg
+	}
+	var nested struct {
+		Message string `json:"message"`
+	}
+	if err := json.Unmarshal(s.Message, &nested); err == nil {
+		return nested.Message
+	}
+	return string(s.Message)
 }
 
 // detailsFromBodyDetailsField extract details from body if the response body contains a "details" field.
