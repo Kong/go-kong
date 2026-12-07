@@ -290,3 +290,60 @@ func TestServiceWithTLSSANs(T *testing.T) {
 	_, err = client.Services.Get(defaultCtx, updatedService.ID)
 	require.Error(err)
 }
+
+func TestServiceWithHTTPVersion(T *testing.T) {
+	RunWhenDBMode(T, "postgres")
+	RunWhenKong(T, ">=3.17.0")
+
+	assert := assert.New(T)
+	require := require.New(T)
+
+	client, err := NewTestClient(nil, nil)
+	require.NoError(err)
+	require.NotNil(client)
+
+	// Create a service with http_version
+	service := &Service{
+		Name:        String("service-with-http-version"),
+		Host:        String("example.com"),
+		Protocol:    String("http"),
+		HTTPVersion: String("1.1"),
+	}
+
+	createdService, err := client.Services.Create(defaultCtx, service)
+	require.NoError(err)
+	require.NotNil(createdService)
+	require.NotNil(createdService.HTTPVersion)
+	assert.Equal("1.1", *createdService.HTTPVersion)
+
+	// Read it back
+	fetched, err := client.Services.Get(defaultCtx, createdService.ID)
+	require.NoError(err)
+	require.NotNil(fetched.HTTPVersion)
+	assert.Equal("1.1", *fetched.HTTPVersion)
+
+	// Update http_version
+	fetched.HTTPVersion = String("2")
+	updatedService, err := client.Services.Update(defaultCtx, fetched)
+	require.NoError(err)
+	require.NotNil(updatedService.HTTPVersion)
+	assert.Equal("2", *updatedService.HTTPVersion)
+
+	// Deep copy keeps http_version independent
+	copied := updatedService.DeepCopy()
+	require.NotNil(copied.HTTPVersion)
+	*copied.HTTPVersion = "1.1"
+	assert.Equal("2", *updatedService.HTTPVersion)
+
+	// Invalid value is rejected
+	updatedService.HTTPVersion = String("3")
+	_, err = client.Services.Update(defaultCtx, updatedService)
+	require.Error(err)
+
+	// Delete service
+	err = client.Services.Delete(defaultCtx, createdService.ID)
+	require.NoError(err)
+
+	_, err = client.Services.Get(defaultCtx, createdService.ID)
+	require.Error(err)
+}
