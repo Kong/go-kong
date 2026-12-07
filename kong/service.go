@@ -9,6 +9,7 @@ type Service struct {
 	CreatedAt         *int         `json:"created_at,omitempty" yaml:"created_at,omitempty"`
 	Enabled           *bool        `json:"enabled,omitempty" yaml:"enabled,omitempty"`
 	Host              *string      `json:"host,omitempty" yaml:"host,omitempty"`
+	HTTPVersion       *string      `json:"http_version,omitempty" yaml:"http_version,omitempty"`
 	ID                *string      `json:"id,omitempty" yaml:"id,omitempty"`
 	Name              *string      `json:"name,omitempty" yaml:"name,omitempty"`
 	Path              *string      `json:"path,omitempty" yaml:"path,omitempty"`
