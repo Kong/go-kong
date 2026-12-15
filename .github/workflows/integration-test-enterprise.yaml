@@ -24,6 +24,11 @@ jobs:
     env:
       PULP_PASSWORD: ${{ secrets.PULP_PASSWORD }}
     steps:
+    - name: Harden the runner (Audit all outbound calls)
+      uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+      with:
+        egress-policy: audit
+
     - name: check for secret availability
       id: exists
       run: |
@@ -42,6 +47,11 @@ jobs:
       result: ${{ steps.result.outputs.versions }}
     runs-on: ubuntu-latest
     steps:
+    - name: Harden the runner (Audit all outbound calls)
+      uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+      with:
+        egress-policy: audit
+
     - uses: actions/checkout@v4
     - id: result
       run: |
@@ -85,6 +95,11 @@ jobs:
       # to override:
       # Warning: Skip output 'license' since it may contain secret.
       # on Github Actions when setting a job output.
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
       - uses: Kong/kong-license@c4decf08584f84ff8fe8e7cd3c463e0192f6111b
         id: license_step
         with:
@@ -115,6 +130,11 @@ jobs:
     needs: test-enterprise
     if: always()
     steps:
+    - name: Harden the runner (Audit all outbound calls)
+      uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+      with:
+        egress-policy: audit
+
     - name: Set workflow outcome
       if: needs.test-enterprise.result == 'failure' || needs.test-enterprise.result == 'cancelled'
       run: ${{ false }}
