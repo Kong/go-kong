@@ -1,12 +1,23 @@
 package kong_test
 
 import (
+	"crypto/fips140"
 	"testing"
 
+	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 
 	"github.com/kong/go-kong/kong"
 )
+
+// idForMode returns the expected ID for the active hashing mode: UUIDv5 (SHA-1) by default,
+// UUIDv8 (SHA-256) when FIPS 140 mode is enforced.
+func idForMode(v5, fipsV8 string) string {
+	if fips140.Enforced() {
+		return fipsV8
+	}
+	return v5
+}
 
 type fillEntityIDTestCase struct {
 	name         string
@@ -42,7 +53,7 @@ func TestFillEntityID(t *testing.T) {
 			assertEntity: func(t *testing.T, e kong.IDFillable) {
 				svc := e.(*kong.Service)
 				require.NotNil(t, svc.ID)
-				const expectedID = "d9bee1f8-db6e-5a37-9281-fd4aca16dc00"
+				expectedID := idForMode("d9bee1f8-db6e-5a37-9281-fd4aca16dc00", "016ceab9-63d6-8f99-a0f2-dbb8b9ca93a7")
 				require.Equal(t, expectedID, *svc.ID, "ID should be deterministic")
 			},
 		},
@@ -71,7 +82,7 @@ func TestFillEntityID(t *testing.T) {
 				route := e.(*kong.Route)
 				require.NotNil(t, route.ID)
 
-				const expectedID = "7f0753cd-bff2-5f74-85b0-e8e2057d9500"
+				expectedID := idForMode("7f0753cd-bff2-5f74-85b0-e8e2057d9500", "65fb6065-bc02-8167-b0f0-4832e4a018a2")
 				require.Equal(t, expectedID, *route.ID, "ID should be deterministic")
 			},
 		},
@@ -100,7 +111,7 @@ func TestFillEntityID(t *testing.T) {
 				consumer := e.(*kong.Consumer)
 				require.NotNil(t, consumer.ID)
 
-				const expectedID = "782780c4-d345-5682-bdf6-722dccaf93e0"
+				expectedID := idForMode("782780c4-d345-5682-bdf6-722dccaf93e0", "3791cc8a-9569-8eb0-8784-839845c5ab88")
 				require.Equal(t, expectedID, *consumer.ID, "ID should be deterministic")
 			},
 		},
@@ -114,7 +125,7 @@ func TestFillEntityID(t *testing.T) {
 				consumer := e.(*kong.Consumer)
 				require.NotNil(t, consumer.ID)
 
-				const expectedID = "4701c235-f7f0-51ee-8782-0d8e145d6771"
+				expectedID := idForMode("4701c235-f7f0-51ee-8782-0d8e145d6771", "757d8fb7-0538-8093-81be-52404cc4cc90")
 				require.Equal(t, expectedID, *consumer.ID, "ID should be deterministic")
 			},
 		},
@@ -143,7 +154,7 @@ func TestFillEntityID(t *testing.T) {
 				cg := e.(*kong.ConsumerGroup)
 				require.NotNil(t, cg.ID)
 
-				const expectedID = "e5643801-37c6-5d04-9d3f-c1c84c747e90"
+				expectedID := idForMode("e5643801-37c6-5d04-9d3f-c1c84c747e90", "f5f40f32-1459-89a7-89d1-50d4556e9861")
 				require.Equal(t, expectedID, *cg.ID, "ID should be deterministic")
 			},
 		},
@@ -175,7 +186,7 @@ func TestFillEntityID(t *testing.T) {
 				v := e.(*kong.Vault)
 				require.NotNil(t, v.ID)
 
-				const expectedID = "837665c3-856f-5ca2-9db4-52a1cf8a32be"
+				expectedID := idForMode("837665c3-856f-5ca2-9db4-52a1cf8a32be", "fce86f92-479d-8380-8ad9-473f5a206f32")
 				require.Equal(t, expectedID, *v.ID, "ID should be deterministic")
 			},
 		},
@@ -215,7 +226,7 @@ func TestFillEntityID(t *testing.T) {
 				p := e.(*kong.Plugin)
 				require.NotNil(t, p.ID)
 
-				const expectedID = "f0f8012b-f709-5685-9812-0130e5d83c5a"
+				expectedID := idForMode("f0f8012b-f709-5685-9812-0130e5d83c5a", "fd55946f-7498-882b-bd02-b77687cf192a")
 				require.Equal(t, expectedID, *p.ID, "ID should be deterministic")
 			},
 		},
@@ -231,7 +242,7 @@ func TestFillEntityID(t *testing.T) {
 				p := e.(*kong.Plugin)
 				require.NotNil(t, p.ID)
 
-				const expectedID = "b0df9683-8b2f-5557-8b66-204b1529ed7f"
+				expectedID := idForMode("b0df9683-8b2f-5557-8b66-204b1529ed7f", "f4c96d4e-2006-852a-982b-708a2adc4e84")
 				require.Equal(t, expectedID, *p.ID, "ID should be deterministic")
 			},
 		},
@@ -250,7 +261,7 @@ func TestFillEntityID(t *testing.T) {
 				p := e.(*kong.Plugin)
 				require.NotNil(t, p.ID)
 
-				const expectedID = "d6a8d8fd-f156-5809-a2d0-c75b23db07a5"
+				expectedID := idForMode("d6a8d8fd-f156-5809-a2d0-c75b23db07a5", "882e0fbf-705a-8a07-b544-f730312728e1")
 				require.Equal(t, expectedID, *p.ID, "ID should be deterministic")
 			},
 		},
@@ -267,7 +278,7 @@ func TestFillEntityID(t *testing.T) {
 				p := e.(*kong.Plugin)
 				require.NotNil(t, p.ID)
 
-				const expectedID = "01af8dbc-e3e8-5ccd-b20d-d55227c15cbf"
+				expectedID := idForMode("01af8dbc-e3e8-5ccd-b20d-d55227c15cbf", "9d76b93e-32f6-825b-bbb2-124f05c3286f")
 				require.Equal(t, expectedID, *p.ID, "ID should be deterministic")
 			},
 		},
@@ -289,4 +300,14 @@ func TestFillEntityID(t *testing.T) {
 			tc.assertEntity(t, tc.entity)
 		})
 	}
+}
+
+func TestFillIDUUIDVersion(t *testing.T) {
+	svc := &kong.Service{Name: kong.String("svc")}
+	require.NoError(t, svc.FillID(""))
+	want := uuid.Version(5)
+	if fips140.Enforced() {
+		want = uuid.Version(8)
+	}
+	require.Equal(t, want, uuid.MustParse(*svc.ID).Version(), "unexpected UUID version in %s", *svc.ID)
 }
