@@ -295,7 +295,6 @@ func TestServiceWithHTTPVersion(T *testing.T) {
 	RunWhenDBMode(T, "postgres")
 	RunWhenKong(T, ">=3.17.0")
 
-	assert := assert.New(T)
 	require := require.New(T)
 
 	client, err := NewTestClient(nil, nil)
@@ -314,26 +313,26 @@ func TestServiceWithHTTPVersion(T *testing.T) {
 	require.NoError(err)
 	require.NotNil(createdService)
 	require.NotNil(createdService.HTTPVersion)
-	assert.Equal("1.1", *createdService.HTTPVersion)
+	require.Equal("1.1", *createdService.HTTPVersion)
 
 	// Read it back
 	fetched, err := client.Services.Get(defaultCtx, createdService.ID)
 	require.NoError(err)
 	require.NotNil(fetched.HTTPVersion)
-	assert.Equal("1.1", *fetched.HTTPVersion)
+	require.Equal("1.1", *fetched.HTTPVersion)
 
 	// Update http_version
 	fetched.HTTPVersion = String("2")
 	updatedService, err := client.Services.Update(defaultCtx, fetched)
 	require.NoError(err)
 	require.NotNil(updatedService.HTTPVersion)
-	assert.Equal("2", *updatedService.HTTPVersion)
+	require.Equal("2", *updatedService.HTTPVersion)
 
 	// Deep copy keeps http_version independent
 	copied := updatedService.DeepCopy()
 	require.NotNil(copied.HTTPVersion)
 	*copied.HTTPVersion = "1.1"
-	assert.Equal("2", *updatedService.HTTPVersion)
+	require.Equal("2", *updatedService.HTTPVersion)
 
 	// Invalid value is rejected
 	updatedService.HTTPVersion = String("3")
