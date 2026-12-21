@@ -2724,6 +2724,11 @@ func (in *Service) DeepCopyInto(out *Service) {
 		*out = new(string)
 		**out = **in
 	}
+	if in.HTTPVersion != nil {
+		in, out := &in.HTTPVersion, &out.HTTPVersion
+		*out = new(string)
+		**out = **in
+	}
 	if in.ID != nil {
 		in, out := &in.ID, &out.ID
 		*out = new(string)
