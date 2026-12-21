@@ -35,6 +35,19 @@ func TestHasError(T *testing.T) {
 			},
 		},
 		{
+			name: "code 400, nested message object with entities",
+			response: http.Response{
+				StatusCode: 400,
+				Body: io.NopCloser(strings.NewReader(
+					`{"message":{"message":"Workspace is not empty","entities":{"plugins":224,"services":2}}}`,
+				)),
+			},
+			want: &APIError{
+				httpCode: 400,
+				message:  "Workspace is not empty",
+			},
+		},
+		{
 			name: "code 404, message field missing",
 			response: http.Response{
 				StatusCode: 404,
