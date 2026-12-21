@@ -1,6 +1,8 @@
 package kong
 
 import (
+	"crypto/fips140"
+	"crypto/sha256"
 	"fmt"
 	"reflect"
 	"strings"
@@ -201,13 +203,24 @@ func (g idGenerator) buildIDFor(workspace string, entityKey string) *string {
 	if len(workspace) > 0 {
 		key = workspace + "/" + key
 	}
-	id := uuid.NewSHA1(g.namespace, []byte(key)).String()
+	id := newNameBasedUUID(g.namespace, []byte(key)).String()
 	return &id
+}
+
+// uuidVersion8 is the UUID version for custom (here SHA-256) name-based UUIDs, see RFC 9562.
+const uuidVersion8 = 8
+
+// newNameBasedUUID returns a UUIDv5 (SHA-1), or a UUIDv8 (SHA-256) when FIPS 140 mode is enforced.
+func newNameBasedUUID(space uuid.UUID, data []byte) uuid.UUID {
+	if fips140.Enforced() {
+		return uuid.NewHash(sha256.New(), space, data, uuidVersion8)
+	}
+	return uuid.NewSHA1(space, data)
 }
 
 // newIDGeneratorFor returns a new ID generator for the given entity type. Should be used only to initialize _idGenerators.
 func newIDGeneratorFor(entityPluralName string) idGenerator {
-	entityTypeNamespace := uuid.NewSHA1(_kongEntitiesNamespace, []byte(entityPluralName))
+	entityTypeNamespace := newNameBasedUUID(_kongEntitiesNamespace, []byte(entityPluralName))
 	return idGenerator{namespace: entityTypeNamespace}
 }
 
