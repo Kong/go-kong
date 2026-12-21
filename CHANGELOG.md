@@ -1,5 +1,6 @@
 # Table of Contents
 
+- [v0.81.0](#v0810)
 - [v0.80.1](#v0801)
 - [v0.80.0](#v0800)
 - [v0.79.0](#v0790)
@@ -104,6 +105,13 @@
 - [0.3.0](#030)
 - [0.2.0](#020)
 - [0.1.0](#010)
+
+## [v0.81.0]
+
+> Release date: 2026/12/21
+
+- Add `HTTPVersion` field to `Service`.
+  [#651](https://github.com/Kong/go-kong/pull/651)
 
 ## [v0.80.1]
 
@@ -1264,6 +1272,7 @@ authentication credentials in Kong.
   releases of Kong since every release of Kong is introducing breaking changes
   to the Admin API.
 
+[v0.81.0]: https://github.com/Kong/go-kong/compare/v0.80.1...v0.81.0
 [v0.80.1]: https://github.com/Kong/go-kong/compare/v0.80.0...v0.80.1
 [v0.80.0]: https://github.com/Kong/go-kong/compare/v0.79.0...v0.80.0
 [v0.79.0]: https://github.com/Kong/go-kong/compare/v0.78.0...v0.79.0
