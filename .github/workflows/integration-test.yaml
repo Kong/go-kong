@@ -28,6 +28,11 @@ jobs:
       empty: ${{ steps.result.outputs.empty }}
     runs-on: ubuntu-latest
     steps:
+    - name: Harden the runner (Audit all outbound calls)
+      uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+      with:
+        egress-policy: audit
+
     - uses: actions/checkout@v4
     - id: result
       run: |
@@ -72,6 +77,11 @@ jobs:
       KONG_ANONYMOUS_REPORTS: "off"
     runs-on: ubuntu-latest
     steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
       - name: Checkout repository
         uses: actions/checkout@v4
       - name: Setup go
@@ -97,6 +107,11 @@ jobs:
     needs: test
     if: always()
     steps:
+    - name: Harden the runner (Audit all outbound calls)
+      uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+      with:
+        egress-policy: audit
+
     - name: Set workflow outcome
       if: needs.test.result == 'failure' || needs.test.result == 'cancelled'
       run: ${{ false }}
